@@ -1,66 +1,16 @@
+# srp_nav
 
-# PDR Sensor Reader – Android App
+A new Flutter project.
 
-Android application for Pedestrian Dead Reckoning (PDR) using device motion sensors.
+## Getting Started
 
-## 1. Open in Codespaces
-1. Open the GitHub repository.
-2. Click **Code → Codespaces**.
-3. Create a Codespace on `main`.
-4. Wait for the environment to initialize.
-5. Build the app:
+This project is a starting point for a Flutter application.
 
-```bash
-./gradlew assembleDebug
-```
+A few resources to get you started if this is your first Flutter project:
 
-Add this as the daily development workflow in your README:
+- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
+- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
 
-# How to Collaborate
-
-## 1. Check current branch and available branches
-
-bash
-
-```bash
-git branch -a
-git status
-```
-
-## 2. Switch to main and pull latest changes
-goto **Source Control**
-click 'commit' button
-- click 3 dots near *changes*
-- goto 'pull,push' -> **pull**
-Now you have reveted to last commit
-
-[OR]
-bash
-
-```bash
-git checkout main
-git pull origin main
-```
-
-## 3. Build and test
-
-bash
-
-```bash
-./gradlew assembleDebug
-```
-
-## 4. Commit and push
-goto **Source Control**
-click 'commit' button
-
-[OR]
-
-
-bash
-
-```bash
-git add .
-git commit -m "Describe your changes"
-git push -u origin feature/my-feature
-```
+For help getting started with Flutter development, view the
+[online documentation](https://docs.flutter.dev/), which offers tutorials,
+samples, guidance on mobile development, and a full API reference.
