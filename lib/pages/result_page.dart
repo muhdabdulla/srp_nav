@@ -15,7 +15,6 @@ class ResultPage extends StatelessWidget {
 
   Future<void> _home(BuildContext context) async {
     await session.reset(); // clears session data and subscriptions
-    await session.sensors.stop();
     if (context.mounted) Navigator.of(context).popUntil((r) => r.isFirst);
   }
 
@@ -60,7 +59,16 @@ class ResultPage extends StatelessWidget {
                 _chartRow('Accelerometer', result.accHistory),
                 _chartRow('Magnetometer', result.magHistory),
                 const SizedBox(height: 10),
-                Expanded(child: Motion3DCanvas(points: result.trajectory)),
+                Expanded(
+                  child: Motion3DCanvas(
+                    points: result.trajectory,
+                    slamPoints: result.slamPoints,
+                    isSlam: result.usedSlam,
+                    statusLabel: result.usedSlam
+                        ? 'ARCore SLAM • ${result.slamPoints.length} pts'
+                        : 'IMU estimate',
+                  ),
+                ),
                 const SizedBox(height: 14),
                 StepCounterWidget(steps: result.stepCount),
                 TextButton(

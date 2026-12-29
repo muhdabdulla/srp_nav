@@ -6,9 +6,9 @@ import '../models/sensor_data.dart';
 
 /// Madgwick MARG/IMU orientation filter (quaternion based).
 ///
-/// Quaternion convention: (q0,q1,q2,q3) = (w,x,y,z) describes the earth frame
-/// relative to the sensor frame. Earth frame: x ~ magnetic north/east axis
-/// (arbitrary horizontal if the magnetometer is unreliable), z up.
+/// Quaternion convention: (q0,q1,q2,q3) = (w,x,y,z) rotates vectors from the
+/// sensor (device) frame into the earth (world) frame. Earth frame: x ~ magnetic
+/// north/east axis (arbitrary horizontal if the magnetometer is unreliable), z up.
 /// Android device frame: x right, y up (screen), z out of the screen, so a
 /// phone lying face-up reads +g on z, matching the filter's expectation.
 class OrientationService {
@@ -23,7 +23,7 @@ class OrientationService {
   Quaternion get quaternion => Quaternion(_q1, _q2, _q3, _q0);
 
   /// Rotate a vector from device frame into the world (earth) frame.
-  Vector3 deviceToWorld(Vector3 v) => Quaternion(-_q1, -_q2, -_q3, _q0).rotated(v);
+  Vector3 deviceToWorld(Vector3 v) => quaternion.rotated(v);
 
   void reset() {
     _q0 = 1;

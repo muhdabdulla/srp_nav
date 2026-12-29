@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../models/slam_map.dart';
 import '../services/session_controller.dart';
 import '../utils/format.dart';
 import '../widgets/motion_3d_canvas.dart';
@@ -72,11 +73,79 @@ class _WalkPageState extends State<WalkPage> {
                       ? const SizedBox.shrink()
                       : Text(e, style: const TextStyle(color: Color(0xFFB42318), fontSize: 12)),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
+                ValueListenableBuilder<SlamTrackingState>(
+                  valueListenable: widget.session.slamState,
+                  builder: (_, state, _) => ValueListenableBuilder<String>(
+                    valueListenable: widget.session.slamStatus,
+                    builder: (_, status, _) => ValueListenableBuilder<int>(
+                      valueListenable: widget.session.slamPointCount,
+                      builder: (_, count, _) => Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: switch (state) {
+                                  SlamTrackingState.tracking => const Color(0xFF16A34A),
+                                  SlamTrackingState.initializing ||
+                                  SlamTrackingState.paused =>
+                                    const Color(0xFFD97706),
+                                  _ => const Color(0xFFDC2626),
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                status,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF334155),
+                                ),
+                              ),
+                            ),
+                            if (count > 0)
+                              Text(
+                                '$count pts',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF0284C7),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Expanded(
-                  child: Motion3DCanvas(
-                    points: widget.session.liveTrajectory,
-                    repaint: widget.session.trajectoryVersion,
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: widget.session.usingSlam,
+                    builder: (_, isSlam, _) => ValueListenableBuilder<int>(
+                      valueListenable: widget.session.slamPointCount,
+                      builder: (_, count, _) => Motion3DCanvas(
+                        points: widget.session.liveTrajectory,
+                        slamPoints: widget.session.liveSlamPoints,
+                        repaint: widget.session.trajectoryVersion,
+                        isSlam: isSlam,
+                        statusLabel: isSlam
+                            ? 'ARCore SLAM • $count pts'
+                            : 'IMU estimate',
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),
