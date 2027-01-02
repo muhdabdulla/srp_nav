@@ -5,11 +5,21 @@ import 'package:flutter/services.dart';
 import '../models/slam_map.dart';
 
 class ArCoreStartResult {
-  const ArCoreStartResult({required this.ok, required this.message, this.code});
+  const ArCoreStartResult({
+    required this.ok,
+    required this.message,
+    this.code,
+    this.textureId,
+    this.previewWidth = 480,
+    this.previewHeight = 640,
+  });
 
   final bool ok;
   final String message;
   final String? code;
+  final int? textureId;
+  final double previewWidth;
+  final double previewHeight;
 }
 
 class ArCoreService {
@@ -18,7 +28,7 @@ class ArCoreService {
 
   Stream<ArCoreUpdate>? _updates;
 
-  /// Stream of pose, tracking-state, and sparse SLAM map updates from ARCore.
+  /// Stream of pose, tracking-state, 3D plane, relocalization, and point-cloud updates.
   Stream<ArCoreUpdate> get updates => _updates ??= _eventChannel
       .receiveBroadcastStream()
       .where((event) => event is Map)
@@ -34,10 +44,25 @@ class ArCoreService {
     }
   }
 
-  Future<ArCoreStartResult> startAR() async {
+  Future<ArCoreStartResult> startAR({String mode = 'map', String? mapId}) async {
     try {
-      final result = await _methodChannel.invokeMethod<String>('startAR');
-      return ArCoreStartResult(ok: true, message: result ?? 'ARCore SLAM started');
+      final result = await _methodChannel.invokeMethod<Object?>('startAR', {
+        'mode': mode,
+        'mapId': ?mapId,
+      });
+      if (result is Map) {
+        return ArCoreStartResult(
+          ok: true,
+          message: (result['message'] as String?) ?? 'ARCore SLAM started',
+          textureId: (result['textureId'] as num?)?.toInt(),
+          previewWidth: (result['width'] as num?)?.toDouble() ?? 480,
+          previewHeight: (result['height'] as num?)?.toDouble() ?? 640,
+        );
+      }
+      return ArCoreStartResult(
+        ok: true,
+        message: result is String ? result : 'ARCore SLAM started',
+      );
     } on PlatformException catch (e) {
       return ArCoreStartResult(
         ok: false,
@@ -53,6 +78,16 @@ class ArCoreService {
     }
   }
 
+  Future<void> triggerRelocalize() async {
+    try {
+      await _methodChannel.invokeMethod<bool>('relocalize');
+    } on PlatformException {
+      // Ignore if not running.
+    } on MissingPluginException {
+      // Ignore on non-Android platforms.
+    }
+  }
+
   Future<void> stopAR() async {
     try {
       await _methodChannel.invokeMethod<String>('stopAR');
@@ -60,6 +95,66 @@ class ArCoreService {
       // Ignore stop errors during teardown.
     } on MissingPluginException {
       // Ignore on non-Android platforms.
+    }
+  }
+
+  Future<SavedMapSummary?> saveMap({
+    required String name,
+    required String mapJson,
+  }) async {
+    try {
+      final res = await _methodChannel.invokeMethod<Object?>('saveMap', {
+        'name': name,
+        'mapJson': mapJson,
+      });
+      if (res is Map) return SavedMapSummary.fromMap(res);
+      return null;
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  Future<List<SavedMapSummary>> listMaps() async {
+    try {
+      final res = await _methodChannel.invokeMethod<List<Object?>>('listMaps');
+      if (res == null) return const [];
+      return res
+          .whereType<Map<Object?, Object?>>()
+          .map(SavedMapSummary.fromMap)
+          .toList();
+    } on PlatformException {
+      return const [];
+    } on MissingPluginException {
+      return const [];
+    }
+  }
+
+  Future<SavedSlamMap?> loadMap(String mapId) async {
+    try {
+      final raw = await _methodChannel.invokeMethod<String>('loadMap', {
+        'mapId': mapId,
+      });
+      if (raw == null || raw.isEmpty) return null;
+      return SavedSlamMap.fromJsonString(raw);
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  Future<bool> deleteMap(String mapId) async {
+    try {
+      return await _methodChannel.invokeMethod<bool>('deleteMap', {
+            'mapId': mapId,
+          }) ??
+          false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
     }
   }
 }

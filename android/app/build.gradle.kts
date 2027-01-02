@@ -44,4 +44,5 @@ flutter {
 }
 dependencies {
     implementation("com.google.ar:core:1.57.0")
+    implementation("org.opencv:opencv:4.12.0")
 }
